@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zofie's PSLE Maths Visual Trainer</title>
+<style>
+:root{--ink:#1f2a44;--muted:#5b6785;--bg:#f4f7ff;--card:#fff;--blue:#3b6fe0;--blue2:#e6eeff;--pink:#ff6fa5;--green:#1f9d62;--green2:#e3f7ec;--amber:#f5a524;--amber2:#fff4dc;--red:#d9485f;--red2:#fde8ec;--purple:#7a5af8;--purple2:#efeaff;--line:#d9e1f2}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.55}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1040px;margin:0 auto;padding:18px 16px 60px}
+.hero{background:linear-gradient(135deg,#4f7df3 0%,#8b6cf7 55%,#ff8fbd 100%);color:#fff;border-radius:22px;padding:22px 26px;box-shadow:0 10px 30px rgba(79,125,243,.25)}
+.hero h1{margin:0 0 6px;font-size:30px;letter-spacing:-.3px}
+.hero p{margin:0;font-size:17px;opacity:.97}
+.progress{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:16px 0 8px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 18px}
+.meter{flex:1 1 240px;min-width:220px}
+.meter .lbl{display:flex;justify-content:space-between;font-weight:700;font-size:15px;margin-bottom:6px}
+.bar{height:12px;background:#e9edf8;border-radius:99px;overflow:hidden}
+.bar > i{display:block;height:100%;width:0;border-radius:99px;transition:width .5s ease}
+.bar.m > i{background:linear-gradient(90deg,#3b6fe0,#7a5af8)}
+.bar.b > i{background:linear-gradient(90deg,#1f9d62,#6fd3a1)}
+.btn{border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:8px 14px;font-weight:700;transition:all .15s}
+.btn:hover{border-color:var(--blue)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.small{padding:5px 10px;font-size:14px}
+.btn.on{background:var(--purple);border-color:var(--purple);color:#fff}
+.btn.danger{color:var(--red);border-color:#f3c2cb}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 10px}
+.tab{flex:1 1 300px;border:2px solid var(--line);background:#fff;border-radius:16px;padding:12px 16px;text-align:left}
+.tab b{display:block;font-size:17px}
+.tab span{color:var(--muted);font-size:14px}
+.tab.on{border-color:var(--blue);background:var(--blue2)}
+.qnav{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.chip{min-width:58px;border:2px solid var(--line);background:#fff;border-radius:14px;padding:6px 10px;font-weight:800;position:relative}
+.chip.cur{border-color:var(--blue);box-shadow:0 0 0 3px rgba(59,111,224,.18)}
+.chip.done{background:var(--green2);border-color:#9fdcbb}
+.chip .marks{display:block;font-size:11px;font-weight:700;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 22px;box-shadow:0 4px 16px rgba(31,42,68,.05);margin-bottom:16px}
+.card.fun{border:2px solid #ffc2da;background:linear-gradient(180deg,#fff7fb 0%,#fff 120px)}
+.qhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.tag{font-size:13px;font-weight:800;border-radius:99px;padding:3px 10px;background:var(--blue2);color:#2b53b8}
+.tag.fun{background:#ffe1ee;color:#c0326f}
+.tag.skill{background:var(--purple2);color:#5a3fd6}
+.tag.link{background:var(--amber2);color:#9a6400}
+h2.qtitle{margin:4px 0 10px;font-size:24px}
+.prompt{font-size:18.5px;background:#f8faff;border-left:5px solid var(--blue);padding:12px 16px;border-radius:10px}
+.card.fun .prompt{background:#fff3f8;border-left-color:var(--pink)}
+.pattern{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:20px;letter-spacing:1px;margin-top:8px;font-weight:700}
+.story{font-size:15px;color:#a03a6a;font-weight:700;margin-bottom:6px}
+.viz{margin-top:16px;border:2px dashed #c9d5f0;border-radius:16px;padding:12px 14px 14px;background:#fbfdff}
+.viz h3{margin:0 0 8px;font-size:16px;color:#2b53b8}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.viz svg,.explain-viz svg{width:100%;height:auto;display:block}
+.viznote{font-size:15px;margin-top:8px;background:#eef3ff;border-radius:10px;padding:8px 12px;color:#24355f;min-height:22px}
+.builder{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.bitem{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+.bitem .nm{font-weight:800}
+.bitem .sub{font-size:13.5px;color:var(--muted)}
+.stepper{display:flex;align-items:center;gap:10px;margin-top:6px}
+.stepper button{width:36px;height:36px;border-radius:10px;border:2px solid var(--blue);background:#fff;color:var(--blue);font-size:20px;font-weight:800;line-height:1}
+.stepper .cnt{min-width:28px;text-align:center;font-weight:800;font-size:20px}
+.btotals{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:10px}
+.stat{border-radius:12px;padding:8px 12px;background:#f1f4fc;font-weight:700}
+.stat small{display:block;color:var(--muted);font-weight:600}
+.stat.ok{background:var(--green2);color:#14693f}
+.stat.no{background:var(--red2);color:#9c2438}
+.stat.best{background:var(--amber2);color:#8a5a00}
+.answer{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.answer label{font-weight:800}
+.answer input{font:inherit;font-size:19px;padding:9px 12px;border:2px solid #b9c6e6;border-radius:12px;width:200px}
+.answer input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(59,111,224,.18)}
+.unit{color:var(--muted);font-size:14.5px}
+.feedback{margin-top:12px;border-radius:14px;padding:12px 16px;font-weight:600;display:none}
+.feedback.show{display:block;animation:pop .35s ease}
+.feedback.correct{background:var(--green2);border:2px solid #8fd6af;color:#115c37}
+.feedback.trap{background:var(--amber2);border:2px solid #f3cf86;color:#7a4f00}
+.feedback.wrong{background:var(--red2);border:2px solid #f0b3bf;color:#8e2135}
+@keyframes pop{0%{transform:scale(.96);opacity:0}100%{transform:scale(1);opacity:1}}
+.hints{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
+.hintbox{width:100%;background:#fffbea;border:1px solid #f1dc95;border-radius:12px;padding:10px 14px;margin-top:4px}
+.solution{margin-top:16px;border:2px solid #bfe3cf;background:#f6fdf9;border-radius:16px;padding:14px 16px}
+.solution h3{margin:0 0 8px;color:#14693f}
+.solution ol{margin:6px 0 10px 22px;padding:0}
+.solution li{margin:4px 0}
+.explain-viz{background:#fff;border:1px solid #cfe9da;border-radius:14px;padding:10px;margin:10px 0}
+.hack{background:var(--purple2);border-left:5px solid var(--purple);border-radius:10px;padding:10px 14px;margin-top:8px}
+.check{background:#fff;border:1px solid #cfe9da;border-radius:12px;padding:10px 14px;margin-top:10px}
+.follow{margin-top:16px;border:2px solid #ffd28a;background:#fffaf0;border-radius:16px;padding:14px 16px}
+.follow h3{margin:0 0 6px;color:#9a6400}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opt{text-align:left;border:2px solid #ecd9b0;background:#fff;border-radius:12px;padding:10px 14px;font-weight:600}
+.opt:hover{border-color:var(--amber)}
+.opt.right{border-color:var(--green);background:var(--green2)}
+.opt.bad{border-color:var(--red);background:var(--red2)}
+.opt:disabled{cursor:default}
+.navrow{display:flex;justify-content:space-between;gap:10px;margin-top:6px}
+.encourage{margin-top:18px;text-align:center;font-style:italic;color:#4a5680;background:#fff;border-radius:14px;padding:12px;border:1px solid var(--line)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+.toast{position:fixed;left:50%;top:22px;transform:translateX(-50%) translateY(-20px);background:#1f2a44;color:#fff;padding:12px 22px;border-radius:16px;font-weight:800;font-size:18px;opacity:0;transition:all .35s;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.footer{margin-top:22px;text-align:center;color:var(--muted);font-size:14px}
+@media (max-width:620px){.hero h1{font-size:24px}.card{padding:16px}}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="toast" id="toast" role="status"></div>
+<div class="wrap">
+  <header class="hero">
+    <h1>🌟 Hi Zofie! Welcome to your PSLE Maths Visual Trainer</h1>
+    <p>I'm so proud of how carefully you work. Explore each picture, try your answer, learn the PSLE method and smart hack, then pass the Quick Brain Check. You've got this! 💖</p>
+  </header>
+  <section class="progress" aria-label="Progress">
+    <div class="meter"><div class="lbl"><span>Main Mastery</span><span id="mCount">0 / 12 Mastered</span></div><div class="bar m"><i id="mBar"></i></div></div>
+    <div class="meter"><div class="lbl"><span>Understanding</span><span id="bCount">0 / 12 Brain Checks</span></div><div class="bar b"><i id="bBar"></i></div></div>
+    <button class="btn small danger" data-act="reset">↺ Reset progress</button>
+  </section>
+  <nav class="tabs" aria-label="Tiers">
+    <button class="tab" data-act="tier" data-tier="1"><b>Tier 1 • Mastery Checks (Q1–Q6)</b><span>Targets your Henry Park WA1 focus areas</span></button>
+    <button class="tab" data-act="tier" data-tier="2"><b>Tier 2 • Spanner in the Works (Q7–Q12)</b><span>PSLE twists that test thorough understanding</span></button>
+  </nav>
+  <div class="qnav" id="qnav"></div>
+  <main id="main"></main>
+  <p class="footer">🎈 = fun challenge question • Your progress is saved on this laptop automatically.</p>
+</div>
+<script>
+/* Question bank — every answer and method counter-checked by verify_maths.py */
+const QUESTIONS = [
+{
+  id:1, tier:1, fun:false, title:"Equal-at-First Bar Model", link:"Drills WA1 Q9 — finishing the last 2 steps", skill:"Bar Model • Constant Difference",
+  prompt:"Maya and Noah had an equal number of stickers at first. Maya gave away 24 stickers and Noah gave away 72 stickers. In the end, Maya had 4 times as many stickers as Noah. How many stickers did Maya have at first?",
+  unit:"stickers", placeholder:"e.g. 88", answer:"88", accept:["88"],
+  traps:{"48":"You found 3 units = 48 — great setup! Don't stop at the finish line: divide 48 by 3 to find 1 unit, then add back what was given away.",
+         "16":"You correctly found 1 unit = 16! That is Noah's stickers at the end. Now add back the 72 stickers Noah gave away (or find 4u + 24 for Maya).",
+         "64":"64 is 4 units — Maya's stickers at the end. Remember the question asks how many Maya had AT FIRST, so add back the 24 stickers she gave away."},
+  hint1:"Spot the clue: they started EQUAL. Noah gave away more than Maya, so the extra amount Noah gave away creates the gap between 4 units and 1 unit.",
+  hint2:"Setup: 4u − 1u = 3u = 72 − 24 = 48. Find 1u, then find Maya at first (4u + 24), or use the shortcut (1u + 72).",
+  steps:["Difference in stickers given away = 72 − 24 = 48.","4 units − 1 unit = 3 units → 3 units = 48.","1 unit = 48 ÷ 3 = 16 (Noah's stickers at the end).","Maya at first = 4 × 16 + 24 = 64 + 24 = 88 stickers.","Check: Noah at first = 16 + 72 = 88 ✓ (they were equal)."],
+  hack:"Since Maya and Noah had the exact same number at first, just calculate Noah at first: 1u + 72 = 16 + 72 = 88. One addition, no multiplying by 4!",
+  check:"88 − 24 = 64 and 88 − 72 = 16. Is 64 = 4 × 16? Yes ✓ Both started with 88.",
+  follow:{q:"Maya and Noah started with an equal number of stickers. If Maya had 84 stickers at first and gave away 24, how many stickers did Maya have left?",
+    opts:[{t:"60 stickers",ok:true,why:"Yes! 84 − 24 = 60. Giving away means we subtract, and 'at first' means we add back."},{t:"108 stickers",ok:false,why:"That adds 24. Giving away makes the number smaller, so subtract: 84 − 24."},{t:"84 stickers",ok:false,why:"84 is what Maya had at first. After giving away 24, she has fewer."}]}
+},
+{
+  id:2, tier:1, fun:true, story:"🧋 Captain Capybara's Bubble Tea Run", title:"Fraction of the Remainder", link:"Drills WA1 Q10 — Branching Method", skill:"Fractions • Branching",
+  prompt:"Captain Capybara saved some pocket money for a bubble tea run. He spent 1/3 of his money on giant boba pearls. He then spent 3/5 of the remaining money on star-shaped sunglasses. He had $24 left for bubble tea. How much money did Captain Capybara spend altogether?",
+  unit:"dollars", placeholder:"e.g. 66", answer:"$66", accept:["66"],
+  traps:{"90":"Brilliant branching — $90 is Captain Capybara's TOTAL money at first! Read the last sentence carefully: it asks how much he SPENT altogether ($90 − $24).",
+         "60":"$60 is the remaining money after buying the boba pearls. Keep climbing back up the branch to find the total at first, then subtract the $24 left.",
+         "36":"$36 is the cost of the sunglasses alone. Add the boba pearls ($30) too, or take Total ($90) − Left ($24)."},
+  hint1:"Spot the clue: 'of the REMAINING money' is the signal to draw a Branching Tree instead of adding 1/3 + 3/5.",
+  hint2:"Setup: Remaining = 2/3 of total. Of the remaining, 3/5 was spent, so 2/5 of the remaining = $24. Work backwards: 1/5 → Remaining → Total → Total − $24.",
+  steps:["After spending 1/3 on boba pearls, 2/3 of his total money remained.","Of the remaining, 3/5 was spent on sunglasses, so 2/5 of the remaining = $24.","1/5 of the remaining = $24 ÷ 2 = $12 → Remaining = 5 × $12 = $60.","2/3 of total = $60 → 1/3 of total = $30 → Total at first = 3 × $30 = $90.","Total spent altogether = $90 − $24 = $66."],
+  hack:"Always circle the last question word: 'spent' vs 'at first'. Once you find the Total ($90), Total Spent is simply Total − Left = $90 − $24 = $66.",
+  check:"Boba = $30, sunglasses = 3/5 × $60 = $36. Spent = $30 + $36 = $66, and $66 + $24 left = $90 ✓",
+  follow:{q:"Why can't we simply add 1/3 + 3/5 to find the fraction of money Captain Capybara spent altogether?",
+    opts:[{t:"Because 3/5 is a fraction of the remaining money, not of the total money",ok:true,why:"Exactly! 3/5 of the remaining is 3/5 × 2/3 = 2/5 of the total, so the fractions are of different amounts."},{t:"Because 1/3 and 3/5 have different denominators",ok:false,why:"Different denominators can be fixed with a common denominator. The real problem is that 3/5 is 'of the remaining'."},{t:"We can — 1/3 + 3/5 = 14/15 of his money was spent",ok:false,why:"Careful! 3/5 is of the remaining money. He actually spent 66/90 = 11/15 of his money."}]}
+},
+{
+  id:3, tier:1, fun:false, title:"Shaded Triangle Base & External Height", link:"Drills WA1 Q12 — subtracting the side segment first", skill:"Area of Triangle • External Height",
+  prompt:"ABCD is a rectangle measuring 20 cm by 12 cm (AB = 12 cm, AD = 20 cm). Point E lies on AD such that AE = 6 cm. Find the area of the shaded triangle BDE.",
+  unit:"cm²", placeholder:"e.g. 84", answer:"84 cm²", accept:["84"],
+  traps:{"120":"Watch out for the WA1 Q12 trap! 1/2 × 20 × 12 uses the whole rectangle length (20 cm), not the triangle's base DE. Subtract AE = 6 cm first.",
+         "168":"You found base × height = 14 × 12 = 168 — don't forget to multiply by 1/2 for the area of a triangle!",
+         "36":"Careful: 6 cm is AE (the unshaded part). The shaded triangle's base is DE = 20 − 6 = 14 cm."},
+  hint1:"Good habit: before writing any formula, find the exact length of base DE and write it on the diagram.",
+  hint2:"Setup: Base DE = 20 − 6 = 14 cm. The perpendicular height is AB = 12 cm. Area = 1/2 × Base × Height.",
+  steps:["Base of shaded triangle BDE = DE = 20 cm − 6 cm = 14 cm.","Perpendicular height = AB = 12 cm.","Area of triangle BDE = 1/2 × 14 × 12 = 7 × 12 = 84 cm²."],
+  hack:"Cancel 1/2 with an even number right away: 1/2 × 14 = 7, then 7 × 12 = 84 cm². No big multiplication needed!",
+  check:"Unshaded triangle ABE = 1/2 × 6 × 12 = 36 cm². Shaded + unshaded = 84 + 36 = 120 = 1/2 × 20 × 12 ✓",
+  follow:{q:"In the same rectangle, if AE were 8 cm instead of 6 cm, what would the base DE of triangle BDE be?",
+    opts:[{t:"12 cm",ok:true,why:"Yes! DE = AD − AE = 20 − 8 = 12 cm. Always subtract the side segment first."},{t:"8 cm",ok:false,why:"8 cm is AE, the unshaded part. The base DE is the rest of AD: 20 − 8."},{t:"20 cm",ok:false,why:"20 cm is the whole side AD. Triangle BDE only uses the part from D to E."}]}
+},
+{
+  id:4, tier:1, fun:true, story:"🐧 Chaotic Penguin Waterpark", title:"Ticket Package Comparison", link:"Drills WA1 Q14 — checking ALL packages", skill:"Comparison • Best Value",
+  prompt:"At the Chaotic Penguin Waterpark, 5 grown-up penguins and 4 baby penguins want to go down the slides. Tickets: Grown-up $16, Baby $8, Package A (1 Grown-up + 1 Baby) $21, Package B (2 Grown-ups + 1 Baby) $38. What is the least amount of money the penguins need to pay?",
+  unit:"dollars", placeholder:"e.g. 100", answer:"$100", accept:["100"],
+  traps:{"101":"Very close! 1 × Package B + 3 × Package A costs $101, which is great — try 4 × Package A + 1 Grown-up in the builder above to save $1 more!",
+         "105":"$105 uses 2 × Package B first. Check the savings per package: Package A saves $3 on just 2 penguins, while Package B only saves $2 on 3 penguins!",
+         "112":"$112 is buying every ticket separately with no package savings. Use the interactive builder above to test Package A and Package B."},
+  hint1:"Compare savings first: Package A (1G + 1B = $24 separately) costs $21 → saves $3. Package B (2G + 1B = $40 separately) costs $38 → saves only $2.",
+  hint2:"Setup: Pack as many of the higher-saving Package A as possible for 5 grown-ups and 4 babies, then add any leftover single tickets.",
+  steps:["Option 1 (Pack Package A): 4 × Package A (4G + 4B) + 1 Grown-up = 4 × $21 + $16 = $84 + $16 = $100.","Option 2 (Mix): 1 × Package B (2G + 1B) + 3 × Package A (3G + 3B) = $38 + $63 = $101.","Option 3 (Pack Package B): 2 × Package B (4G + 2B) + 1 × Package A (1G + 1B) + 1 Baby = $76 + $21 + $8 = $105.","Option 4 (Separate): 5 × $16 + 4 × $8 = $80 + $32 = $112.","Least amount = $100."],
+  hack:"Calculate the saving on each bundle BEFORE listing combos. Package A saves $3, while Package B saves only $2 — so pack Package A first!",
+  check:"Builder check: 4 × Package A + 1 Grown-up gives 5 grown-ups and 4 babies for $100 — every other combination costs more.",
+  follow:{q:"How much does each package save compared with buying the same tickets separately?",
+    opts:[{t:"Package A saves $3 and Package B saves $2",ok:true,why:"Yes! Package A: ($16 + $8) − $21 = $3. Package B: ($32 + $8) − $38 = $2. So pack Package A first."},{t:"Package B saves more because it is a bigger package",ok:false,why:"Bigger doesn't always mean better value! Package B saves only ($32 + $8) − $38 = $2."},{t:"Package A saves $3 and Package B saves $4",ok:false,why:"Check Package B: separately 2 × $16 + $8 = $40, and $40 − $38 = $2, not $4."}]}
+},
+{
+  id:5, tier:1, fun:false, title:"Fractions of Two Unequal Groups", link:"Drills WA1 Q15 — shading units & finishing", skill:"Fractions • Equal Units Model",
+  prompt:"Box A has 3 times as many beads as Box B. 1/3 of the beads in Box A are blue. 1/2 of the beads in Box B are blue. What fraction of all the beads are blue? Give your answer in its simplest form.",
+  unit:"simplest fraction", placeholder:"e.g. 3/8", answer:"3/8", accept:["3/8"],
+  traps:{"5/6":"Careful — you cannot add 1/3 + 1/2 because Box A and Box B are different sizes! Use the clickable unit blocks above so every block is the same size.",
+         "6/16":"Your value is spot on! Simplify the fraction by dividing the numerator and denominator by their common factor.",
+         "9/24":"Your value is spot on! Simplify the fraction by dividing the numerator and denominator by 3.",
+         "5/8":"Almost! Count again: blue in A = 2 units, blue in B = 1 unit, so 3 blue units out of 8 units altogether.",
+         "3/6":"3/6 = 1/2 only counts Box A. The question asks about ALL the beads (Box A and Box B together = 8 units)."},
+  hint1:"Choose a clean number of equal units for Box B so that 1/2 of Box B is a whole unit (2 units). Then Box A is 3 times as big (6 units).",
+  hint2:"Setup: Box B = 2u (1/2 blue = 1u). Box A = 6u (1/3 blue = 2u). Now count Total Blue ÷ Total Beads!",
+  steps:["Let Box B = 2 units (so 1/2 of Box B is a whole unit). Then Box A = 3 × 2 = 6 units.","Blue beads in Box A = 1/3 × 6 units = 2 units.","Blue beads in Box B = 1/2 × 2 units = 1 unit.","Total blue = 2 + 1 = 3 units. Total beads = 6 + 2 = 8 units.","Fraction of all beads that are blue = 3/8."],
+  hack:"Click the blocks in the model to shade the blue units directly — once every box is cut into equal-sized units, it's just (shaded blocks) ÷ (all blocks).",
+  check:"3/8 cannot be simplified further (3 is prime and does not divide 8), so 3/8 is the simplest form ✓",
+  follow:{q:"If Box B = 2 units, how many units of Box B are blue?",
+    opts:[{t:"1 unit",ok:true,why:"Yes! 1/2 × 2 units = 1 unit. Choosing 2 units for Box B makes half of it a whole unit."},{t:"2 units",ok:false,why:"2 units is the whole of Box B. Only half of Box B is blue."},{t:"1/2 unit",ok:false,why:"Half of 2 units is 1 whole unit: 1/2 × 2 = 1."}]}
+},
+{
+  id:6, tier:1, fun:true, story:"🦦 Sleepy Sentosa Otter's Snack Dance", title:"Repeating Pattern Sum", link:"Drills WA1 Q18 — 3-step cycle rule", skill:"Number Patterns • Division & Remainder",
+  prompt:"A sleepy otter on Sentosa does a snack dance, eating this repeating number of fish crackers each beat: 3, 1, 0, 2, 1, 3, 1, 0, 2, 1, 3, 1, 0, 2, 1, ... How many fish crackers does the otter eat in the first 98 beats?",
+  pattern:"3, 1, 0, 2, 1, 3, 1, 0, 2, 1, 3, 1, 0, 2, 1, ...",
+  unit:"fish crackers", placeholder:"e.g. 137", answer:"137", accept:["137"],
+  traps:{"133":"You nailed the 19 full groups (19 × 7 = 133)! Don't forget Step 3: add the remainder 3 numbers (3 + 1 + 0 = 4).",
+         "136":"Watch out! Remainder 3 does NOT mean '+ 3'. It means add the FIRST 3 numbers of the cycle: 3 + 1 + 0 = 4.",
+         "140":"140 is the sum of 20 full groups (100 numbers). Subtract the last 2 numbers of the 20th group (2 + 1 = 3) to get to 98 numbers!",
+         "134":"Close! The remainder 3 numbers are 3, 1, 0 which sum to 4, not 1. 133 + 4 = 137."},
+  hint1:"Box 1 repeating cycle first: how many numbers are in one cycle, and what do they add up to?",
+  hint2:"Setup: 1 cycle = [3, 1, 0, 2, 1] → 5 numbers, sum = 7. Divide 98 ÷ 5 = 19 R 3. Multiply 19 × 7, then add the first 3 numbers of the cycle.",
+  steps:["1 repeating cycle = (3, 1, 0, 2, 1) → 5 numbers.","Sum of 1 cycle = 3 + 1 + 0 + 2 + 1 = 7.","Number of full cycles: 98 ÷ 5 = 19 remainder 3.","Sum of 19 full cycles = 19 × 7 = 133.","Sum of the remainder 3 numbers (3 + 1 + 0) = 4. Total = 133 + 4 = 137."],
+  hack:"Since 98 is just 2 short of 100 (which is 20 exact cycles = 20 × 7 = 140), you can also subtract the last 2 numbers of the 20th cycle (2 + 1 = 3): 140 − 3 = 137!",
+  check:"19 × 5 = 95 beats, plus 3 remainder beats = 98 beats ✓  Sum = 133 + 4 = 137.",
+  follow:{q:"In this pattern, 98 ÷ 5 = 19 remainder 3. What is the sum of the 3 remainder numbers?",
+    opts:[{t:"4",ok:true,why:"Yes! The first 3 numbers of the cycle are 3, 1, 0 and 3 + 1 + 0 = 4."},{t:"3",ok:false,why:"The remainder tells you HOW MANY extra numbers there are, not their sum. Add the first 3 numbers: 3 + 1 + 0."},{t:"7",ok:false,why:"7 is the sum of a whole cycle of 5 numbers. Only the first 3 numbers of the cycle are left over."}]}
+},
+{
+  id:7, tier:2, fun:false, title:"Spanner: Give & Buy (Opposite Directions!)", link:"Twist on WA1 Q9 — don't blindly subtract!", skill:"PSLE Twist • Bar Model",
+  prompt:"Chloe and Ryan had an equal number of marbles at first. Chloe gave away 18 marbles, while Ryan bought 27 more marbles. In the end, Ryan had 4 times as many marbles as Chloe. How many marbles did Chloe have at first?",
+  unit:"marbles", placeholder:"e.g. 33", answer:"33", accept:["33"],
+  traps:{"21":"Spanner caught you! You did 27 − 18 = 9, which only works if BOTH gave away. Here Chloe went DOWN by 18 and Ryan went UP by 27, so the gap is 18 + 27 = 45, and 45 ÷ 3 = 15... keep going!",
+         "18":"Spanner caught you! When one gives away and the other buys, the gap is 18 + 27 = 45, not 27 − 18 = 9.",
+         "15":"Awesome — 1u = 15 is Chloe's marbles at the end! Now add back the 18 marbles Chloe gave away to find how many she had at first.",
+         "60":"60 is Ryan's marbles at the end (4u). Since Ryan bought 27, both started with 60 − 27 = 33 (or Chloe's 15 + 18 = 33)."},
+  hint1:"Draw the 'Equal Start' dashed line! One bar shrinks by 18 and the other bar grows by 27. Do you add or subtract 18 and 27?",
+  hint2:"Setup: Total gap between Ryan (4u) and Chloe (1u) at the end = 18 + 27 = 45. So 3u = 45 → find 1u, then add 18 for Chloe at first.",
+  steps:["Since they started equal, Chloe (−18) and Ryan (+27) moved in opposite directions.","End difference = 18 + 27 = 45 marbles.","4 units − 1 unit = 3 units → 3 units = 45.","1 unit = 45 ÷ 3 = 15 (Chloe at the end).","Chloe at first = 15 + 18 = 33 marbles. (Check: Ryan at the end = 33 + 27 = 60 = 4 × 15 ✓)"],
+  hack:"Same direction (both give away, or both buy) → SUBTRACT to find the gap. Opposite directions (one gives, one buys) → ADD to find the gap!",
+  check:"Chloe at first = 33, Ryan at first = 33 ✓  End: Chloe 33 − 18 = 15, Ryan 33 + 27 = 60, and 60 = 4 × 15 ✓",
+  follow:{q:"Two friends start with the same number of marbles. One gives away 10 marbles and the other buys 5 more. What is the difference between them now?",
+    opts:[{t:"15 marbles",ok:true,why:"Yes! Opposite directions → ADD: 10 + 5 = 15."},{t:"5 marbles",ok:false,why:"10 − 5 = 5 would be right only if they moved in the SAME direction. One went down and one went up, so add."},{t:"10 marbles",ok:false,why:"The friend who bought 5 also moved away from the start, so the gap is 10 + 5 = 15."}]}
+},
+{
+  id:8, tier:2, fun:true, story:"🐱‍🏍 Chef Mochi's Slime-Lab Shopping Spree", title:"Spanner: Branching With a Difference", link:"Twist on WA1 Q10 — given a difference, not the leftover", skill:"PSLE Twist • Branching",
+  prompt:"Chef Mochi had some money for a slime-lab shopping spree. She spent 2/5 of her money on glitter slime. She then spent 1/3 of the remaining money on squishy paw toys. She spent $24 more on the glitter slime than on the squishy paws. How much money did Chef Mochi have at first?",
+  unit:"dollars", placeholder:"e.g. 120", answer:"$120", accept:["120"],
+  traps:{"60":"Careful: $24 is NOT the cost of the slime (2/5). It is the DIFFERENCE between the slime (2/5) and the paws (1/3 of 3/5 = 1/5)!",
+         "48":"$48 is the cost of the glitter slime (2/5 of total). The question asks how much money Chef Mochi had AT FIRST (5/5).",
+         "72":"$72 is the remaining money after buying the slime (3/5 of total). Multiply 1/5 ($24) by 5 to get the full total at first.",
+         "24":"$24 is the cost of the squishy paws (1/5 of total). The total is 5 × $24."},
+  hint1:"Turn the paws into a fraction of the TOTAL money first: 1/3 of the remaining (3/5) = 1/3 × 3/5 = ?",
+  hint2:"Setup: Slime = 2/5 of total. Paws = 1/3 × 3/5 = 1/5 of total. Difference = 2/5 − 1/5 = 1/5 of total = $24.",
+  steps:["Fraction spent on glitter slime = 2/5 of total → Remaining = 3/5 of total.","Fraction spent on squishy paws = 1/3 × 3/5 = 1/5 of total.","Difference between slime and paws = 2/5 − 1/5 = 1/5 of total.","1/5 of total = $24 → Total at first = 5 × $24 = $120."],
+  hack:"Whenever a branching question gives you the DIFFERENCE or SUM of two items from different branches, convert both items into fractions of the TOTAL first — here 1/3 × 3/5 cancels cleanly to 1/5!",
+  check:"Slime = 2/5 × $120 = $48. Remaining = $72. Paws = 1/3 × $72 = $24. Difference = $48 − $24 = $24 ✓",
+  follow:{q:"What fraction of Chef Mochi's TOTAL money was spent on the squishy paws?",
+    opts:[{t:"1/5",ok:true,why:"Yes! Remaining = 3/5, and 1/3 of 3/5 = 1/5 of the total."},{t:"1/3",ok:false,why:"1/3 is of the REMAINING money, not of the total. Multiply: 1/3 × 3/5 = 1/5."},{t:"1/15",ok:false,why:"Check: 1/3 of the remaining 3/5 = 3/15 = 1/5."}]}
+},
+{
+  id:9, tier:2, fun:false, title:"Spanner: The Almost-Half Rectangle Trap", link:"Twist on WA1 Q16 — check before halving!", skill:"PSLE Twist • Composite Area",
+  prompt:"PQRS is a rectangle 24 cm long and 10 cm broad, split into a top strip (height 4 cm) and a bottom strip (height 6 cm). The top shaded triangle spans the full 24 cm width, but the bottom shaded triangle stops 4 cm short of corner R (its base is 20 cm). Find the total UNSHADED area.",
+  unit:"cm²", placeholder:"e.g. 132", answer:"132 cm²", accept:["132"],
+  traps:{"120":"Spanner caught you! 1/2 × 24 × 10 = 120 cm² only works when EVERY shaded triangle spans the full width. Toggle 'Spot the 4 cm Gap' above!",
+         "108":"108 cm² is the total SHADED area (48 + 60)! Re-read the last line: it asks for the UNSHADED area (240 − 108).",
+         "240":"240 cm² is the whole rectangle. Subtract the shaded triangles to find the unshaded area."},
+  hint1:"Check the half-of-a-rectangle rule carefully: does the bottom triangle touch both bottom corners? No — it leaves a 4 cm gap!",
+  hint2:"Setup: Total rectangle = 24 × 10 = 240 cm². Top shaded = 1/2 × 24 × 4 = 48 cm². Bottom shaded = 1/2 × 20 × 6 = 60 cm². Unshaded = Total − Shaded.",
+  steps:["Area of whole rectangle PQRS = 24 × 10 = 240 cm².","Top shaded triangle = 1/2 × 24 × 4 = 48 cm².","Bottom shaded triangle (base 20 cm) = 1/2 × 20 × 6 = 60 cm².","Total shaded area = 48 + 60 = 108 cm².","Total unshaded area = 240 − 108 = 132 cm²."],
+  hack:"Adjustment Hack: If the bottom triangle reached the corner, the unshaded area would be half = 120 cm². Shrinking the shaded base by 4 cm gives an extra 1/2 × 4 × 6 = 12 cm² to the unshaded area → 120 + 12 = 132 cm²!",
+  check:"Adjustment check: 120 + 1/2 × 4 × 6 = 120 + 12 = 132 cm² ✓ Same answer, two methods.",
+  follow:{q:"When can we use the 'half-of-a-rectangle' shortcut to say the shaded area is half the rectangle?",
+    opts:[{t:"Only when every shaded triangle spans the full width of its strip",ok:true,why:"Yes! Each triangle is then half of its strip, so all the shaded parts together are half the rectangle."},{t:"Always, for any shaded triangles inside a rectangle",ok:false,why:"Not always — in this question the bottom triangle leaves a 4 cm gap, so the shaded area is less than half."},{t:"Only when the rectangle is a square",ok:false,why:"The shape being a square doesn't matter. What matters is whether each triangle spans the full width of its strip."}]}
+},
+{
+  id:10, tier:2, fun:true, story:"🍰 Grand Cat Café Cupcake Showdown", title:"Spanner: Cheaper With a Spare Cupcake!", link:"Twist on WA1 Q14 — overshooting can beat the exact count", skill:"PSLE Twist • Optimisation",
+  prompt:"At the Grand Cat Café Cupcake Showdown, 4 grown-up cats and 3 kittens each want a cupcake. Prices: Grown-up cupcake $18, Kitten cupcake $9, Package A (1 Grown-up + 1 Kitten cupcake) $25, Package B (2 Grown-up + 2 Kitten cupcakes) $40. What is the least amount of money the cats need to pay?",
+  unit:"dollars", placeholder:"e.g. 80", answer:"$80", accept:["80"],
+  traps:{"83":"Ooh, SO close! 1 × Package B + 1 × Package A + 1 Grown-up = $83 matches 4 grown-ups + 3 kittens exactly. Now try 2 × Package B in the builder — even with 1 spare kitten cupcake, what does it cost?",
+         "93":"$93 (3 × Package A + 1 Grown-up) can be beaten! Package B saves a lot: ($36 + $18) − $40 = $14!",
+         "99":"$99 is buying every cupcake separately. Try Package B ($40 for 2 Grown-up + 2 Kitten cupcakes) in the builder!",
+         "96":"Check the prices again: Package B costs $40 here, so 2 × Package B = $80."},
+  hint1:"Don't assume you must buy the EXACT number of cupcakes! Sometimes buying a big bundle with 1 spare cupcake costs less than buying singles.",
+  hint2:"Setup: Compare 1 × Package B + 1 × Package A + 1 Grown-up ($40 + $25 + $18 = $83) against 2 × Package B (gives 4 Grown-up + 4 Kitten cupcakes, covering 4 + 3 with 1 spare kitten cupcake).",
+  steps:["Exact combo A: 1 × Package B + 1 × Package A + 1 Grown-up = $40 + $25 + $18 = $83.","Exact combo B: 3 × Package A + 1 Grown-up = $75 + $18 = $93.","Overshoot combo: 2 × Package B (4 Grown-up + 4 Kitten cupcakes, 1 spare kitten cupcake) = 2 × $40 = $80.","Separate: 4 × $18 + 3 × $9 = $72 + $27 = $99.","Since $80 < $83, the least amount to pay is $80."],
+  hack:"PSLE Golden Rule for bundle questions: ALWAYS test one extra bundle (even if it leaves a spare) whenever the bundle discount is huge! Here Package B saves $14.",
+  check:"Builder check: 2 × Package B = $80 gives 4 grown-up and 4 kitten cupcakes — enough for all 4 grown-up cats and 3 kittens.",
+  follow:{q:"Why is buying 2 × Package B allowed, even though it gives 4 kitten cupcakes when only 3 kittens need one?",
+    opts:[{t:"You may buy more than needed if it makes the total cheaper",ok:true,why:"Yes! The spare kitten cupcake is fine — 2 × $40 = $80 is cheaper than the best exact combination, $83."},{t:"It is not allowed — you must buy exactly 4 grown-up and 3 kitten cupcakes",ok:false,why:"Nothing stops the cats buying an extra cupcake. If it costs less, it is allowed!"},{t:"Because the spare cupcake is free",ok:false,why:"The spare cupcake isn't free, but Package B is such good value that 2 × $40 = $80 still beats $83."}]}
+},
+{
+  id:11, tier:2, fun:false, title:"Spanner: Comparison Staircase With 'Fewer'", link:"Twist on WA1 Q17 — pick the smallest day as 1u!", skill:"PSLE Twist • Comparison Model",
+  prompt:"Zofie read 190 pages of a book from Tuesday to Friday. On Wednesday, she read 6 fewer pages than on Tuesday. On Thursday, she read twice as many pages as on Wednesday. On Friday, she read 10 more pages than on Thursday. How many pages did she read on Tuesday?",
+  unit:"pages", placeholder:"e.g. 35", answer:"35", accept:["35"],
+  traps:{"29":"Smart move setting Wednesday = 1u = 29! Just don't stop there — the question asks for TUESDAY (1u + 6 = 29 + 6).",
+         "34":"Watch the brackets! If Tue = 1u and Wed = 1u − 6, then Thu = 2 × (1u − 6) = 2u − 12 (not 2u − 6). Try 'View B: Set Wed = 1u' to avoid minus signs completely!",
+         "58":"58 is Thursday (2u). The question asks for Tuesday: 1u + 6 = 35.",
+         "68":"68 is Friday (2u + 10). The question asks for Tuesday: 1u + 6 = 35."},
+  hint1:"Which day has the SMALLEST number of pages? Setting Wednesday = 1u avoids minus signs and bracket traps!",
+  hint2:"Setup (Wed = 1u): Wed = 1u, Tue = 1u + 6, Thu = 2u, Fri = 2u + 10. Total: 6u + 16 = 190. Find 1u, then remember Tuesday = 1u + 6!",
+  steps:["Let Wednesday (the smallest day) = 1 unit.","Tuesday = 1u + 6; Thursday = 2u; Friday = 2u + 10.","Total = 1u + (1u + 6) + 2u + (2u + 10) = 6u + 16 = 190.","6u = 190 − 16 = 174 → 1u = 174 ÷ 6 = 29 (Wednesday).","Tuesday = 29 + 6 = 35 pages. (Check: 35 + 29 + 58 + 68 = 190 ✓)"],
+  hack:"Always set the SMALLEST quantity as 1u — every other bar becomes '+ something' with zero minus signs, cutting careless slips in half!",
+  check:"Tue 35, Wed 35 − 6 = 29, Thu 2 × 29 = 58, Fri 58 + 10 = 68. Total = 35 + 29 + 58 + 68 = 190 ✓",
+  follow:{q:"If we set Tuesday = 1u, which expression correctly shows Thursday?",
+    opts:[{t:"2u − 12",ok:true,why:"Yes! Wednesday = 1u − 6, so Thursday = 2 × (1u − 6) = 2u − 12. Remember the brackets!"},{t:"2u − 6",ok:false,why:"The 'twice' multiplies everything in the brackets: 2 × (1u − 6) = 2u − 12."},{t:"2u + 6",ok:false,why:"Wednesday has FEWER pages than Tuesday, so Thursday must be 2 × (1u − 6) = 2u − 12."}]}
+},
+{
+  id:12, tier:2, fun:true, story:"🐉 Boba Dragon's Secret Chime", title:"Spanner: Non-Repeating Intro Numbers!", link:"Twist on WA1 Q18 — trim the intro first", skill:"PSLE Twist • Number Patterns",
+  prompt:"Boba Dragon rings a secret chime that plays this number of notes: 5, 3, 2, 0, 2, 1, 2, 0, 2, 1, 2, 0, 2, 1, ... The first two chimes (5, 3) are a special intro and never repeat. How many notes does Boba Dragon play in the first 100 chimes?",
+  pattern:"5, 3, 2, 0, 2, 1, 2, 0, 2, 1, 2, 0, 2, 1, ...",
+  unit:"notes", placeholder:"e.g. 130", answer:"130", accept:["130"],
+  traps:{"125":"Spanner caught you! 100 ÷ 4 = 25 × 5 = 125 ignores the two intro numbers (5, 3) at the front. Subtract those 2 positions first: 100 − 2 = 98!",
+         "122":"You got the repeating part right (120 + 2 = 122)! Now add back the intro numbers (5 + 3 = 8) that you set aside at the start.",
+         "128":"So close! You added the intro (8) and 24 full groups (120) = 128 — don't forget the remainder 2 numbers (2 + 0 = 2) from 98 ÷ 4 = 24 R 2."},
+  hint1:"Look closely at the very first two numbers: do 5 and 3 EVER come back? Separate them from the repeating cycle!",
+  hint2:"Setup: Intro = [5, 3] (2 numbers, sum = 8). Remaining numbers = 100 − 2 = 98. Repeating cycle = [2, 0, 2, 1] (4 numbers, sum = 5). Do 98 ÷ 4 = 24 R 2, then add Intro + Groups + Remainder.",
+  steps:["Non-repeating intro = (5, 3) → 2 numbers, sum = 5 + 3 = 8.","Remaining repeating numbers = 100 − 2 = 98 numbers.","1 repeating cycle = (2, 0, 2, 1) → 4 numbers, sum = 2 + 0 + 2 + 1 = 5.","98 ÷ 4 = 24 remainder 2 → 24 × 5 = 120, plus the first 2 cycle numbers (2 + 0 = 2).","Total = 8 (intro) + 120 (groups) + 2 (remainder) = 130."],
+  hack:"3-part checklist for sneaky PSLE patterns: (1) Cut off any non-repeating intro, (2) Divide the REST by the cycle length, (3) Add Intro + Full Groups + Remainder!",
+  check:"Positions: 2 intro + 24 × 4 = 96 + 2 remainder = 100 chimes ✓  Sum = 8 + 120 + 2 = 130.",
+  follow:{q:"In Boba Dragon's chime, how many of the first 100 chimes belong to the repeating part?",
+    opts:[{t:"98 chimes",ok:true,why:"Yes! The 2 intro chimes (5, 3) never repeat, so 100 − 2 = 98 chimes repeat."},{t:"100 chimes",ok:false,why:"The first two chimes (5, 3) are the intro and never come back, so only 98 chimes are in the repeating part."},{t:"96 chimes",ok:false,why:"96 = 24 full cycles, but there are also 2 remainder chimes: 98 − 96 = 2. The repeating part has 98 chimes."}]}
+}
+];
+
+const CHEERS = [
+  "Brilliant, Zofie! You worked that out beautifully. 🌟",
+  "Yes! That's exactly right — your thinking is getting sharper every question. 💪",
+  "Wonderful work, Zofie! You spotted the key idea and finished all the way to the end. 🎉",
+  "Fantastic! That's PSLE-level reasoning right there. I'm really proud of you! ⭐",
+  "Spot on! You kept going and didn't stop before the finish line — superb! 🚀",
+  "Amazing, Zofie! Clear, careful and correct. Keep shining! 🌈"
+];
+const GENTLE = [
+  "Not quite yet — that's okay, every try teaches you something! Use the interactive diagram or unlock Hint 1 to spot the key clue.",
+  "Good effort, Zofie! Take another look at the question and the diagram, then try once more. You can do this!",
+  "Nearly there! Check what the question is really asking, and use a hint if you need one. I believe in you!"
+];
+const BRAIN_CHEERS = [
+  "🧠 Brain Check passed! You really understand the idea, not just the answer.",
+  "🧠 Brilliant reasoning! That shows deep understanding, Zofie.",
+  "🧠 Yes! You explained the concept perfectly in your head. Superb!"
+];
+const MILESTONES = {
+  3:"🏅 3 mastered! A quarter of the way — wonderful start, Zofie!",
+  6:"🏅 6 mastered! Halfway there — amazing progress, Zofie!",
+  9:"🏅 9 mastered! You're so close to the finish — keep going, superstar!",
+  12:"🏆 ALL 12 MASTERED! Zofie, you are incredible — your hard work is really paying off!"
+};
+const ENCOURAGEMENTS = [
+  "Remember, Zofie: mistakes are proof that you are trying. Every question you fix makes you stronger. 💖",
+  "Take your time, draw your model, and finish every step. You are capable of amazing things! ✨",
+  "You already have great habits — boxing keywords, neat working and careful models. Let's build on them! 🌱"
+];
+
+/* ---------- SVG helpers ---------- */
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function T(x,y,s,o){o=o||{};return '<text x="'+x+'" y="'+y+'" font-size="'+(o.size||15)+'" fill="'+(o.fill||"#1f2a44")+'" text-anchor="'+(o.anchor||"start")+'" font-weight="'+(o.w||600)+'"'+(o.italic?' font-style="italic"':'')+'>'+esc(s)+'</text>';}
+function R(x,y,w,h,fill,o){o=o||{};return '<rect x="'+x+'" y="'+y+'" width="'+Math.max(0,w)+'" height="'+h+'" rx="'+(o.rx==null?4:o.rx)+'" fill="'+fill+'" stroke="'+(o.stroke||"#3a4a70")+'" stroke-width="'+(o.sw==null?1.5:o.sw)+'"'+(o.dash?' stroke-dasharray="'+o.dash+'"':'')+(o.cls?' class="'+o.cls+'"':'')+(o.data||'')+'/>';}
+function L(x1,y1,x2,y2,o){o=o||{};return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+(o.stroke||"#3a4a70")+'" stroke-width="'+(o.sw||2)+'"'+(o.dash?' stroke-dasharray="'+o.dash+'"':'')+'/>';}
+function P(d,fill,o){o=o||{};return '<path d="'+d+'" fill="'+fill+'" stroke="'+(o.stroke||"#3a4a70")+'" stroke-width="'+(o.sw==null?1.5:o.sw)+'"'+(o.dash?' stroke-dasharray="'+o.dash+'"':'')+'/>';}
+function SVG(w,h,inner,label){return '<svg viewBox="0 0 '+w+' '+h+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+esc(label||"diagram")+'" font-family="-apple-system,Segoe UI,Roboto,Arial,sans-serif">'+inner+'</svg>';}
+const C={blue:"#7fa6f5",blueD:"#3b6fe0",pink:"#ffb3cf",pinkD:"#e0528a",green:"#8fdcb3",greenD:"#1f9d62",amber:"#ffd27a",amberD:"#c9850c",purple:"#c3b4ff",purpleD:"#7a5af8",grey:"#e3e8f3",gone:"#f6d3d3",white:"#fff",shade:"#9db8f0",ink:"#1f2a44",red:"#d9485f"};
+
+/* units row: draws n unit blocks, optionally clickable */
+function units(x,y,n,uw,h,fill,o){o=o||{};let s="";for(let i=0;i<n;i++){const f=(o.tapped&&o.tapped.includes(i))?"#ffe08a":fill;s+=R(x+i*uw,y,uw,h,f,{stroke:o.stroke});if(o.label)s+=T(x+i*uw+uw/2,y+h/2+5,o.label,{anchor:"middle",size:o.ls||14});if(o.click)s+=R(x+i*uw,y,uw,h,"transparent",{stroke:"transparent",sw:0,data:' data-act="'+o.click+'" data-i="'+i+'" style="cursor:pointer"'});}return s;}
+
+/* ---------- Q1 / Q7 bar models ---------- */
+function barEqual(id,st){
+  const q7=id===7, stage=q7?st.q7Stage:st.q1Stage, tapped=(q7?st.q7Tapped:st.q1Tapped).length>0;
+  const A=q7?"Chloe":"Maya", B=q7?"Ryan":"Noah", gA=q7?18:24, gB=q7?27:72, u=q7?15:16, atFirst=q7?33:88;
+  const x0=96, uw=78, h=42, yA=62, yB=146;
+  const wA=q7?52:58;
+  const eqX=q7 ? x0+uw+wA : x0+4*uw+wA;       // dashed "equal start" line
+  let s="";
+  s+=T(16,yA+27,A,{w:800})+T(16,yB+27,B,{w:800});
+  if(stage===0){
+    const w=eqX-x0;
+    s+=R(x0,yA,w,h,C.blue)+R(x0,yB,w,h,C.pink);
+    s+=T(eqX+12,yA+27,"?",{w:800})+T(eqX+12,yB+27,"?",{w:800});
+    s+=L(eqX,yA-14,eqX,yB+h+14,{dash:"6 5",stroke:C.purpleD,sw:2.5});
+    s+=T(eqX,yA-20,"Equal at first",{anchor:"middle",fill:C.purpleD,w:800});
+    s+=T(380,228,"Both bars are the same length at the start. Click '2' to see what happens next.",{anchor:"middle",fill:"#5b6785"});
+    return SVG(720,244,s,A+" and "+B+" bar model");
+  }
+  const uLab=tapped?("1u = "+u):null;
+  const nA=q7?1:4;
+  s+=units(x0,yA,nA,uw,h,tapped?"#ffe08a":C.blue,{click:q7?"q7tap":"q1tap"});
+  s+=T(x0+nA*uw/2,yA+27,uLab||(nA+"u"),{anchor:"middle",w:800,fill:tapped?"#7a4f00":"#fff"});
+  const ax=x0+nA*uw;
+  s+=R(ax,yA,eqX-ax,h,C.gone,{dash:"6 4",stroke:C.red})+T((ax+eqX)/2,yA+27,"−"+gA,{anchor:"middle",fill:C.red,size:14,w:800});
+  if(!q7){
+    s+=units(x0,yB,1,uw,h,tapped?"#ffe08a":C.pink,{click:"q1tapB"});
+    s+=T(x0+uw/2,yB+27,uLab||"1u",{anchor:"middle",w:800,fill:tapped?"#7a4f00":"#fff",size:tapped?13:15});
+    s+=R(x0+uw,yB,eqX-x0-uw,h,C.gone,{dash:"6 4",stroke:C.red})+T((x0+uw+eqX)/2,yB+27,"−"+gB+" given away",{anchor:"middle",fill:C.red,size:14,w:800});
+  } else {
+    s+=units(x0,yB,4,uw,h,tapped?"#ffe08a":C.pink,{click:"q7tapB"});
+    s+=T(x0+2*uw,yB+27,uLab?("4u = "+(4*u)):"4u",{anchor:"middle",w:800,fill:tapped?"#7a4f00":"#fff"});
+    const rEnd=x0+4*uw, yb=yB-12;
+    s+=L(eqX,yb,rEnd,yb,{stroke:C.greenD,sw:3})+L(eqX,yb-6,eqX,yb+6,{stroke:C.greenD,sw:3})+L(rEnd,yb-6,rEnd,yb+6,{stroke:C.greenD,sw:3});
+    s+=T((eqX+rEnd)/2,yb-7,"+"+gB+" bought",{anchor:"middle",fill:"#14693f",size:13,w:800});
+  }
+  s+=L(eqX,yA-14,eqX,yB+h+16,{dash:"6 5",stroke:C.purpleD,sw:2.5});
+  s+=T(eqX,yA-20,"Equal start",{anchor:"middle",fill:C.purpleD,w:800,size:14});
+  s+=T(704,yA-20,"At first: "+atFirst+" each",{anchor:"end",size:14,fill:"#5b6785"});
+  if(stage>=2){
+    const yk=yB+h+34;
+    if(!q7){
+      const bx1=x0+uw, bx2=x0+4*uw;
+      s+=L(bx1,yk,bx2,yk,{stroke:C.purpleD,sw:2.5})+L(bx1,yk-7,bx1,yk+7,{stroke:C.purpleD,sw:2.5})+L(bx2,yk-7,bx2,yk+7,{stroke:C.purpleD,sw:2.5});
+      s+=T((bx1+bx2)/2,yk+22,"3u = "+gB+" − "+gA+" = 48",{anchor:"middle",fill:C.purpleD,w:800,size:16});
+    } else {
+      s+=T(380,yB+h+40,"Gap between Ryan (4u) and Chloe (1u) at the end = "+gA+" + "+gB+" = 45 = 3u",{anchor:"middle",fill:C.purpleD,w:800,size:16});
+    }
+  }
+  return SVG(720,262,s,A+" and "+B+" bar model");
+}
+
+/* ---------- Branching trees ---------- */
+function branchTree(id,step){
+  const q8=id===8;
+  let s="";
+  const box=(x,y,w,h,fill,lines,show,dash)=>{let t=R(x,y,w,h,show?fill:C.grey,{dash:dash});const arr=[].concat(lines);arr.forEach((ln,i)=>{t+=T(x+w/2,y+h/2+5+(i-(arr.length-1)/2)*17,show?ln:"?",{anchor:"middle",size:14,w:700});});return t;};
+  if(!q8){
+    s+=box(270,10,160,40,C.amber,["Total = $90"],step>=3);
+    s+=L(320,50,170,90)+L(380,50,520,90);
+    s+=box(60,90,220,46,C.pink,["Boba pearls: 1/3","= $30"],step>=3);
+    s+=box(420,90,220,46,C.blue,["Remaining: 2/3","= $60"],step>=2);
+    s+=L(500,136,380,180)+L(560,136,640,180);
+    s+=box(270,180,220,46,C.purple,["Sunglasses: 3/5 of rem.","= $36"],step>=2);
+    s+=box(530,180,160,46,C.green,["Left = $24","= 2/5 of rem."],step>=1);
+    if(step>=4){ s+=R(52,84,556,150,"none",{stroke:C.pinkD,dash:"7 5",sw:2.5,rx:14})+T(350,262,"Spent altogether = $30 + $36 = $90 − $24 = $66",{anchor:"middle",fill:C.pinkD,w:800,size:17}); }
+    else s+=T(350,262,["Click 'Next step' to grow the tree.","Start from the $24 left: it is 2/5 of the remaining.","Work back: remaining = $60.","Work back: total = $90.","Spent altogether = total − left."][step],{anchor:"middle",fill:"#5b6785"});
+  } else {
+    s+=box(270,10,160,40,C.amber,["Total = $120"],step>=4);
+    s+=L(320,50,170,90)+L(380,50,520,90);
+    s+=box(60,90,220,46,C.green,["Glitter slime: 2/5","= $48"],step>=2);
+    s+=box(420,90,220,46,C.blue,["Remaining: 3/5","= $72"],step>=1);
+    s+=L(500,136,380,180)+L(560,136,640,180);
+    s+=box(270,180,220,46,C.pink,["Squishy paws: 1/3 of rem.","= 1/5 of total = $24"],step>=2);
+    s+=box(530,180,160,46,C.grey,["Left over"],step>=1);
+    if(step>=3){ s+=T(350,262,"Difference: slime 2/5 − paws 1/5 = 1/5 of total = $24",{anchor:"middle",fill:C.purpleD,w:800,size:16}); }
+    if(step>=4){ s+=T(350,286,"1/5 = $24 → Total = 5 × $24 = $120",{anchor:"middle",fill:C.greenD,w:800,size:17}); }
+    if(step<3) s+=T(350,262,["Click 'Next step' to grow the tree.","Split total into slime (2/5) and remaining (3/5).","Turn the paws into a fraction of the TOTAL: 1/3 × 3/5 = 1/5."][step],{anchor:"middle",fill:"#5b6785"});
+  }
+  return SVG(700,q8?300:280,s,"branching tree");
+}
+
+/* ---------- Geometry ---------- */
+function geomQ3(st,explain){
+  const showBase=explain?true:st.q3ShowBase, showH=explain?true:st.q3ShowHeight;
+  const k=22, x0=110, y0=40, W=20*k, H=12*k; // A top-left, B bottom-left, C bottom-right, D top-right
+  const Ax=x0,Ay=y0,Bx=x0,By=y0+H,Cx=x0+W,Cy=y0+H,Dx=x0+W,Dy=y0, Ex=x0+6*k, Ey=y0;
+  let s="";
+  s+=P("M"+Bx+","+By+" L"+Dx+","+Dy+" L"+Ex+","+Ey+" Z",C.shade);
+  s+=R(x0,y0,W,H,"none",{sw:2.5,rx:0});
+  s+=L(Bx,By,Ex,Ey,{sw:2.5});
+  s+=T(Ax-10,Ay-8,"A",{anchor:"end",w:800})+T(Bx-10,By+18,"B",{anchor:"end",w:800})+T(Cx+10,Cy+18,"C",{w:800})+T(Dx+10,Dy-8,"D",{w:800})+T(Ex,Ey-10,"E",{anchor:"middle",w:800});
+  s+=T((Ax+Ex)/2,Ay-10,"6 cm",{anchor:"middle",size:14});
+  s+=T(Ax-34,(Ay+By)/2+5,"12 cm",{anchor:"middle",size:14});
+  s+=T(explain?((Bx+Cx)/2-120):((Bx+Cx)/2),By+26,"20 cm",{anchor:"middle",size:14});
+  s+=T((Ex+Bx+Dx)/3+10,(Ey+By+Dy)/3+10,"BDE",{anchor:"middle",fill:"#1d3f8f",w:800});
+  if(showBase){
+    s+=L(Ex,Ay+18,Dx,Ay+18,{stroke:C.red,sw:3})+L(Ex,Ay+13,Ex,Ay+23,{stroke:C.red,sw:3})+L(Dx,Ay+13,Dx,Ay+23,{stroke:C.red,sw:3});
+    s+=T((Ex+Dx)/2,Ay+38,"DE = 20 − 6 = 14 cm",{anchor:"middle",fill:C.red,w:800,size:15});
+  }
+  if(showH){
+    s+=L(Bx-14,By,Bx-14,Ay,{stroke:C.greenD,sw:3,dash:"5 4"});
+    s+=T(Bx-52,(Ay+By)/2-16,"height",{anchor:"middle",fill:C.greenD,w:800,size:13});
+  }
+  if(explain){ s+=T(440,By+30,"Area = 1/2 × 14 × 12 = 84 cm²",{anchor:"middle",w:800,size:18,fill:"#14693f"}); }
+  return SVG(700,explain?356:320,s,"rectangle ABCD with shaded triangle BDE");
+}
+function geomQ9(st,explain){
+  const gap=explain?true:st.q9ShowGap, areas=explain?true:st.q9ShowAreas;
+  const k=22,x0=90,y0=40,W=24*k,h1=4*k,h2=6*k;
+  const Px=x0,Py=y0,Qx=x0,Qy=y0+h1+h2,Rx=x0+W,Ry=Qy,Sx=x0+W,Sy=y0, My=y0+h1;
+  let s="";
+  // unshaded background
+  s+=R(x0,y0,W,h1+h2,"#eef7f1",{rx:0,sw:0,stroke:"none"});
+  // top shaded triangle: P, S and middle-left M? Top strip spans full width: triangle from left end of dividing line to S? Use vertices: (x0,My) bottom-left of top strip, S, and P.
+  s+=P("M"+x0+","+My+" L"+Sx+","+Sy+" L"+Px+","+Py+" Z",C.shade);
+  // bottom shaded triangle base 20 from Q along bottom to 20cm, apex at right end of dividing line (Rx, My)
+  s+=P("M"+Qx+","+Qy+" L"+(Qx+20*k)+","+Qy+" L"+Rx+","+My+" Z",C.shade);
+  s+=R(x0,y0,W,h1+h2,"none",{rx:0,sw:2.5});
+  s+=L(x0,My,Rx,My,{sw:2});
+  s+=T(Px-10,Py-8,"P",{anchor:"end",w:800})+T(Qx-10,Qy+18,"Q",{anchor:"end",w:800})+T(Rx+10,Ry+18,"R",{w:800})+T(Sx+10,Sy-8,"S",{w:800});
+  s+=T((Px+Sx)/2,Py-10,"24 cm",{anchor:"middle",size:14});
+  s+=T(Sx+34,Py+h1/2+5,"4 cm",{anchor:"middle",size:14})+T(Sx+34,My+h2/2+5,"6 cm",{anchor:"middle",size:14});
+  s+=T(Qx+10*k,Qy+24,"20 cm",{anchor:"middle",size:14,fill:"#1d3f8f",w:800});
+  if(gap){
+    s+=R(Qx+20*k,My,4*k,h2,"#ffe08a",{stroke:C.amberD,dash:"5 4",rx:0});
+    s+=L(Qx+20*k,Qy+40,Rx,Qy+40,{stroke:C.amberD,sw:3});
+    s+=T(Qx+22*k,Qy+58,"4 cm gap!",{anchor:"middle",fill:C.amberD,w:800,size:14});
+  }
+  if(areas){
+    s+=T(x0+W*0.36,Py+h1/2+18,"48 cm²",{anchor:"middle",fill:"#1d3f8f",w:800,size:14});
+    s+=T(Qx+12*k,Qy-h2/2+20,"60 cm²",{anchor:"middle",fill:"#1d3f8f",w:800,size:14});
+  }
+  if(explain){ s+=T(350,Qy+86,"Unshaded = 24 × 10 − (48 + 60) = 240 − 108 = 132 cm²",{anchor:"middle",w:800,size:17,fill:"#14693f"}); }
+  return SVG(700,explain?Qy+100:Qy+76,s,"rectangle PQRS with shaded triangles");
+}
+
+/* ---------- Ticket builders (HTML, not SVG) ---------- */
+const BUILDERS={
+  4:{need:[5,4],names:["grown-up","baby"],items:[{k:"pa",nm:"Package A",sub:"1 grown-up + 1 baby • $21",p:21,a:1,b:1},{k:"pb",nm:"Package B",sub:"2 grown-ups + 1 baby • $38",p:38,a:2,b:1},{k:"a",nm:"Single grown-up",sub:"$16",p:16,a:1,b:0},{k:"c",nm:"Single baby",sub:"$8",p:8,a:0,b:1}],best:100},
+  10:{need:[4,3],names:["grown-up","kitten"],items:[{k:"pb",nm:"Package B",sub:"2 grown-up + 2 kitten cupcakes • $40",p:40,a:2,b:2},{k:"pa",nm:"Package A",sub:"1 grown-up + 1 kitten cupcake • $25",p:25,a:1,b:1},{k:"a",nm:"Single grown-up cupcake",sub:"$18",p:18,a:1,b:0},{k:"c",nm:"Single kitten cupcake",sub:"$9",p:9,a:0,b:1}],best:80}
+};
+function builderHTML(id,st){
+  const B=BUILDERS[id], cnt=st["b"+id];
+  let a=0,b=0,cost=0,items="";
+  B.items.forEach(it=>{const n=cnt[it.k]||0;a+=n*it.a;b+=n*it.b;cost+=n*it.p;
+    items+='<div class="bitem"><div class="nm">'+it.nm+'</div><div class="sub">'+it.sub+'</div><div class="stepper"><button data-act="bminus" data-q="'+id+'" data-k="'+it.k+'" aria-label="fewer '+it.nm+'">−</button><span class="cnt">'+n+'</span><button data-act="bplus" data-q="'+id+'" data-k="'+it.k+'" aria-label="more '+it.nm+'">+</button></div></div>';});
+  const okA=a>=B.need[0], okB=b>=B.need[1], valid=okA&&okB;
+  const spare=(a>B.need[0]||b>B.need[1]);
+  let totals='<div class="stat '+(okA?"ok":"no")+'"><small>'+B.names[0]+'s covered</small>'+a+' / '+B.need[0]+(okA?" ✓":" ✗")+'</div>'
+    +'<div class="stat '+(okB?"ok":"no")+'"><small>'+B.names[1]+'s covered</small>'+b+' / '+B.need[1]+(okB?" ✓":" ✗")+'</div>'
+    +'<div class="stat"><small>Total cost</small>$'+cost+'</div>'
+    +'<div class="stat '+(valid&&cost===B.best?"best":"")+'"><small>Status</small>'+(!valid?"Not everyone has one yet":(cost===B.best?"🎉 Cheapest found: $"+B.best:"Everyone covered"+(spare?" (with spare)":"")))+'</div>';
+  return '<div class="builder">'+items+'</div><div class="btotals">'+totals+'</div><div class="controls" style="margin-top:10px"><button class="btn small" data-act="breset" data-q="'+id+'">Clear builder</button></div>';
+}
+
+/* ---------- Q5 beads ---------- */
+function beadsQ5(st,explain){
+  const sA=explain?[0,1]:st.q5ShadedA, sB=explain?[0]:st.q5ShadedB;
+  const uw=80,h=50,x0=120;let s="";
+  s+=T(16,52,"Box A",{w:800})+T(16,72,"(3 × B)",{size:13,fill:"#5b6785"});
+  s+=T(16,142,"Box B",{w:800});
+  for(let i=0;i<6;i++){const on=sA.includes(i);s+=R(x0+i*uw,25,uw,h,on?C.blueD:C.grey,{data:explain?'':' data-act="q5a" data-i="'+i+'" style="cursor:pointer"'});if(on)s+=T(x0+i*uw+uw/2,55,"blue",{anchor:"middle",fill:"#fff",size:13});}
+  for(let i=0;i<2;i++){const on=sB.includes(i);s+=R(x0+i*uw,115,uw,h,on?C.blueD:C.grey,{data:explain?'':' data-act="q5b" data-i="'+i+'" style="cursor:pointer"'});if(on)s+=T(x0+i*uw+uw/2,145,"blue",{anchor:"middle",fill:"#fff",size:13});}
+  s+=T(x0+6*uw+14,55,"6 units",{size:14,fill:"#5b6785"})+T(x0+2*uw+14,145,"2 units",{size:14,fill:"#5b6785"});
+  const blue=sA.length+sB.length;
+  s+=T(350,200,"Blue units: "+blue+"   •   Total units: 8   •   Blue ÷ Total = "+blue+"/8",{anchor:"middle",w:800,size:16,fill:blue===3?"#14693f":C.ink});
+  if(explain) s+=T(350,226,"Box A: 1/3 of 6u = 2u blue.  Box B: 1/2 of 2u = 1u blue.  →  3/8",{anchor:"middle",size:15,fill:C.purpleD,w:700});
+  return SVG(700,240,s,"unit model of beads in Box A and Box B");
+}
+
+/* ---------- Patterns ---------- */
+function patternTiles(id,st,explain){
+  const q12=id===12;
+  const tiles=q12?[5,3,2,0,2,1,2,0,2,1,2,0,2,1]:[3,1,0,2,1,3,1,0,2,1,3,1,0,2,1];
+  const tw=q12?44:42, x0=22, y=70, h=46;
+  const box=explain?true:(q12?st.q12ShowCycle:st.q6BoxCycle);
+  const extra=explain?true:(q12?st.q12ShowIntro:st.q6ShowRem);
+  let s="";
+  tiles.forEach((v,i)=>{
+    let fill=C.grey;
+    if(q12&&extra&&i<2) fill=C.amber;
+    if(!q12&&extra&&i>=10&&i<13) fill=C.pink;
+    if(q12&&extra&&i>=10&&i<12) fill=C.pink;
+    s+=R(x0+i*tw,y,tw-4,h,fill,{rx:8});
+    s+=T(x0+i*tw+(tw-4)/2,y+30,String(v),{anchor:"middle",size:20,w:800});
+    s+=T(x0+i*tw+(tw-4)/2,y+h+18,String(i+1),{anchor:"middle",size:11,fill:"#7a86a6"});
+  });
+  s+=T(x0+tiles.length*tw+2,y+30,"...",{size:22,w:800});
+  const cycStart=q12?2:0, cycLen=q12?4:5;
+  if(box){
+    s+=R(x0+cycStart*tw-4,y-8,cycLen*tw+4,h+16,"none",{stroke:C.purpleD,sw:3,rx:10});
+    s+=T(x0+cycStart*tw+cycLen*tw/2-2,y-16,"1 cycle: "+cycLen+" numbers, sum = "+(q12?5:7),{anchor:"middle",fill:C.purpleD,w:800,size:14});
+    s+=R(x0+(cycStart+cycLen)*tw-4,y-8,cycLen*tw+4,h+16,"none",{stroke:C.purpleD,sw:2,rx:10,dash:"6 4"});
+  }
+  if(q12&&extra){ s+=T(x0+tw-2,y+h+40,"intro (never repeats)",{anchor:"middle",fill:C.amberD,w:800,size:13}); }
+  if(!q12&&extra){ s+=T(x0+11.5*tw,y+h+40,"remainder 3 → 3 + 1 + 0 = 4",{anchor:"middle",fill:C.pinkD,w:800,size:13}); }
+  if(q12&&extra){ s+=T(x0+11*tw-2,y+h+40,"remainder 2 → 2 + 0 = 2",{anchor:"middle",fill:C.pinkD,w:800,size:13}); }
+  let foot;
+  if(q12) foot=explain?"Intro 8 + 24 groups × 5 = 120 + remainder 2 = 130   (98 ÷ 4 = 24 R 2)":"Small numbers under the tiles show each tile's position.";
+  else foot=explain?"19 groups × 7 = 133 + remainder 4 = 137   (98 ÷ 5 = 19 R 3)":"Small numbers under the tiles show each tile's position.";
+  s+=T(350,y+h+66,foot,{anchor:"middle",size:15,w:explain?800:600,fill:explain?"#14693f":"#5b6785"});
+  return SVG(700,y+h+80,s,"repeating pattern tiles");
+}
+
+/* ---------- Q11 comparison ---------- */
+function compQ11(st,explain){
+  const mode=explain?"wed":st.q11Mode, eq=explain?true:st.q11ShowEq;
+  const uw=70,h=38,x0=120;let s="";
+  const rows = mode==="wed" ? [["Tuesday",1,"+ 6",35],["Wednesday",1,"",29],["Thursday",2,"",58],["Friday",2,"+ 10",68]]
+                            : [["Tuesday",1,"",35],["Wednesday",1,"− 6",29],["Thursday",2,"− 12",58],["Friday",2,"− 2",68]];
+  const cols=[C.blue,C.pink,C.green,C.amber];
+  rows.forEach((r,i)=>{
+    const y=46+i*54;
+    s+=T(16,y+25,r[0],{w:800});
+    s+=units(x0,y,r[1],uw,h,cols[i],{label:"1u",ls:14});
+    let xe=x0+r[1]*uw;
+    if(r[2]){const plus=r[2][0]==="+";const w=plus?44:44;s+=R(xe,y,w,h,plus?C.green:C.gone,{dash:plus?"":"5 4",stroke:plus?C.greenD:C.red});s+=T(xe+w/2,y+25,r[2],{anchor:"middle",size:14,fill:plus?"#14693f":C.red,w:800});xe+=w;}
+    if(eq) s+=T(xe+12,y+25,"= "+r[3]+" pages",{size:14,fill:"#5b6785"});
+  });
+  s+=T(350,24,mode==="wed"?"View B: Wednesday = 1u (smallest day)":"View A: Tuesday = 1u",{anchor:"middle",fill:C.purpleD,w:800,size:16});
+  const foot = mode==="wed" ? "Total: 6u + 16 = 190 → 6u = 174 → 1u = 29 → Tuesday = 29 + 6 = 35" : "Total: 6u − 20 = 190 → 6u = 210 → 1u = 35 (Tuesday). Watch the brackets: Thu = 2 × (1u − 6) = 2u − 12!";
+  s+=T(350,272,foot,{anchor:"middle",size:14.5,w:700,fill:explain?"#14693f":C.ink});
+  return SVG(700,286,s,"comparison model for pages read");
+}
+
+/* ---------- Q8/Q2 fraction-of-total strip for explanations (reuse branch) ---------- */
+
+/* Dispatcher: interactive exploration visual */
+function visualFor(q,st){
+  switch(q.id){
+    case 1: case 7: {
+      const q7=q.id===7, stage=q7?st.q7Stage:st.q1Stage;
+      const labels=q7?["1. Equal Start","2. Chloe −18, Ryan +27","3. Show Gap = 45"]:["1. Equal Start","2. Given Away (24 & 72)","3. Show 3u = 48"];
+      let c='<div class="controls">'+labels.map((l,i)=>'<button class="btn small'+(stage===i?" on":"")+'" data-act="'+(q7?"q7stage":"q1stage")+'" data-v="'+i+'">'+l+'</button>').join("")+'<button class="btn small" data-act="'+(q7?"q7tapall":"q1tapall")+'">Tap units to reveal 1u</button></div>';
+      return c+barEqual(q.id,st)+'<div class="viznote">'+(stage===0?"Notice both bars are equal at the start — draw a dashed 'equal start' line.":q7?"Chloe's bar shrank by 18 and Ryan's bar grew by 27, so the gap is 18 + 27. Tap a unit block to check its value.":"Both gave stickers away (same direction), so the gap is 72 − 24. Tap a unit block to reveal its value.")+'</div>';
+    }
+    case 2: case 8: {
+      const step=q.id===2?st.q2Step:st.q8Step;
+      let c='<div class="controls"><button class="btn small" data-act="bstep" data-q="'+q.id+'" data-v="-1">◀ Previous step</button><button class="btn small primary" data-act="bstep" data-q="'+q.id+'" data-v="1">Next step ▶</button><span class="unit" style="align-self:center">Step '+step+' of 4</span></div>';
+      return c+branchTree(q.id,step)+'<div class="viznote">Branching rule: every time you read "of the remaining", split that branch again.</div>';
+    }
+    case 3:
+      return '<div class="controls"><button class="btn small'+(st.q3ShowBase?" on":"")+'" data-act="q3base">Show base DE = 20 − 6 = 14 cm</button><button class="btn small'+(st.q3ShowHeight?" on":"")+'" data-act="q3height">Show height = 12 cm</button></div>'+geomQ3(st,false)+'<div class="viznote">Good habit: label the triangle\'s own base on the diagram before writing 1/2 × base × height.</div>';
+    case 4: case 10:
+      return builderHTML(q.id,st)+'<div class="viznote">Use + and − to try different combinations. Watch the live headcount and total cost'+(q.id===10?", and remember a spare cupcake is allowed if it is cheaper!":"!")+'</div>';
+    case 5:
+      return '<div class="controls"><button class="btn small" data-act="q5clear">Clear shading</button></div>'+beadsQ5(st,false)+'<div class="viznote">Click the blocks to shade the blue beads. Every block is the same size, so you can count shaded blocks out of all blocks.</div>';
+    case 6: case 12: {
+      const q12=q.id===12;
+      let c='<div class="controls"><button class="btn small'+((q12?st.q12ShowCycle:st.q6BoxCycle)?" on":"")+'" data-act="'+(q12?"q12cycle":"q6box")+'">Box 1 cycle</button><button class="btn small'+((q12?st.q12ShowIntro:st.q6ShowRem)?" on":"")+'" data-act="'+(q12?"q12intro":"q6rem")+'">'+(q12?"Highlight intro & remainder":"Highlight remainder tiles")+'</button></div>';
+      return c+patternTiles(q.id,st,false)+'<div class="viznote">'+(q12?"The intro 5, 3 never repeats — set it aside before dividing.":"Box one full cycle, find its sum, then divide.")+'</div>';
+    }
+    case 9:
+      return '<div class="controls"><button class="btn small'+(st.q9ShowGap?" on":"")+'" data-act="q9gap">Spot the 4 cm Gap</button><button class="btn small'+(st.q9ShowAreas?" on":"")+'" data-act="q9areas">Show triangle areas</button></div>'+geomQ9(st,false)+'<div class="viznote">Before using the half-rectangle shortcut, check that each shaded triangle spans the full width of its strip.</div>';
+    case 11:
+      return '<div class="controls"><button class="btn small'+(st.q11Mode==="tue"?" on":"")+'" data-act="q11mode" data-v="tue">View A: Set Tue = 1u</button><button class="btn small'+(st.q11Mode==="wed"?" on":"")+'" data-act="q11mode" data-v="wed">View B: Set Wed = 1u</button><button class="btn small'+(st.q11ShowEq?" on":"")+'" data-act="q11eq">Reveal page counts</button></div>'+compQ11(st,false)+'<div class="viznote">Compare the two views: which one avoids minus signs?</div>';
+  }
+  return "";
+}
+/* Visual explanation inside every worked solution */
+function explainFor(q,st){
+  switch(q.id){
+    case 1: case 7: return barEqual(q.id,Object.assign({},st,{q1Stage:2,q7Stage:2,q1Tapped:[0,1,2,3],q7Tapped:[0,1,2,3]}));
+    case 2: case 8: return branchTree(q.id,4);
+    case 3: return geomQ3(st,true);
+    case 4: return ticketSummary(4);
+    case 10: return ticketSummary(10);
+    case 5: return beadsQ5(st,true);
+    case 6: case 12: return patternTiles(q.id,st,true);
+    case 9: return geomQ9(st,true);
+    case 11: return compQ11(st,true);
+  }
+  return "";
+}
+function ticketSummary(id){
+  const rows = id===4 ? [["4 × Package A + 1 grown-up","$84 + $16","$100",true],["1 × Package B + 3 × Package A","$38 + $63","$101",false],["2 × Package B + 1 × Package A + 1 baby","$76 + $21 + $8","$105",false],["All separate","$80 + $32","$112",false]]
+                      : [["2 × Package B (1 spare kitten cupcake)","2 × $40","$80",true],["1 × Package B + 1 × Package A + 1 grown-up","$40 + $25 + $18","$83",false],["3 × Package A + 1 grown-up","$75 + $18","$93",false],["All separate","$72 + $27","$99",false]];
+  let s=T(350,26,id===4?"Compare every combination":"Compare combinations — including the one with a spare!",{anchor:"middle",w:800,size:16,fill:C.purpleD});
+  rows.forEach((r,i)=>{const y=44+i*46;s+=R(30,y,640,38,r[3]?"#e3f7ec":"#f4f6fb",{stroke:r[3]?C.greenD:"#c9d2e6",rx:10});
+    s+=T(46,y+25,r[0],{size:15,w:700})+T(470,y+25,r[1],{size:15,anchor:"end",fill:"#5b6785"})+T(560,y+25,r[2],{size:17,anchor:"end",w:800,fill:r[3]?"#14693f":C.ink})+(r[3]?T(580,y+25,"✓ least",{size:14,fill:"#14693f",w:800}):"");});
+  return SVG(700,44+rows.length*46+6,s,"comparison of ticket combinations");
+}
+
+/* ---------- App state ---------- */
+const KEY="zofiePsleMathsTrainerV1";
+function freshState(){return {tier:1,sel:{1:1,2:7},mastered:[],brain:[],answers:{},follow:{},
+  q1Stage:1,q1Tapped:[],q7Stage:1,q7Tapped:[],q2Step:1,q8Step:0,q3ShowBase:false,q3ShowHeight:false,
+  b4:{pa:0,pb:0,a:0,c:0},b10:{pa:0,pb:0,a:0,c:0},q5ShadedA:[],q5ShadedB:[],q6BoxCycle:false,q6ShowRem:false,
+  q9ShowGap:false,q9ShowAreas:false,q11Mode:"tue",q11ShowEq:false,q12ShowCycle:false,q12ShowIntro:false,hints:{},seen:{},shown:[]};}
+let S=freshState();
+try{const raw=localStorage.getItem(KEY);if(raw){const p=JSON.parse(raw);S=Object.assign(freshState(),p);}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({tier:S.tier,sel:S.sel,mastered:S.mastered,brain:S.brain,answers:S.answers,follow:S.follow,shown:S.shown}));}catch(e){}}
+const feedback={};
+const followMsg={};
+
+function normalise(raw){return String(raw||"").toLowerCase().replace(/\$/g,"").replace(/cm²|cm2|sq\s*cm/g,"").replace(/stickers?|marbles?|pages?|beads?|dollars?|cupcakes?|crackers?|notes?|fish/g,"").replace(/,/g,"").replace(/\s+/g,"").trim();}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
+function byId(id){return QUESTIONS.find(q=>q.id===id);}
+
+/* ---------- Confetti ---------- */
+const cv=document.getElementById("confetti"), cx=cv.getContext("2d");
+let parts=[], raf=null;
+function resize(){cv.width=window.innerWidth;cv.height=window.innerHeight;}
+window.addEventListener("resize",resize);resize();
+function confetti(n){
+  const cols=["#3b6fe0","#ff6fa5","#f5a524","#1f9d62","#7a5af8","#ffd27a"];
+  for(let i=0;i<n;i++){parts.push({x:cv.width/2+(Math.random()-.5)*cv.width*.5,y:cv.height*.35,vx:(Math.random()-.5)*9,vy:-Math.random()*9-3,g:.25,r:4+Math.random()*5,c:cols[i%cols.length],a:1,rot:Math.random()*6});}
+  if(!raf) loop();
+}
+function loop(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  parts.forEach(p=>{p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.a-=.012;p.rot+=.1;cx.save();cx.globalAlpha=Math.max(0,p.a);cx.translate(p.x,p.y);cx.rotate(p.rot);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.6);cx.restore();});
+  parts=parts.filter(p=>p.a>0&&p.y<cv.height+20);
+  if(parts.length){raf=requestAnimationFrame(loop);}else{raf=null;cx.clearRect(0,0,cv.width,cv.height);}
+}
+let toastT=null;
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),3800);}
+
+/* ---------- Rendering ---------- */
+function renderProgress(){
+  document.getElementById("mCount").textContent=S.mastered.length+" / 12 Mastered";
+  document.getElementById("bCount").textContent=S.brain.length+" / 12 Brain Checks";
+  document.getElementById("mBar").style.width=(S.mastered.length/12*100)+"%";
+  document.getElementById("bBar").style.width=(S.brain.length/12*100)+"%";
+}
+function renderTabs(){
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",Number(t.dataset.tier)===S.tier));
+}
+function renderNav(){
+  const ids=S.tier===1?[1,2,3,4,5,6]:[7,8,9,10,11,12];
+  const cur=S.sel[S.tier];
+  document.getElementById("qnav").innerHTML=ids.map(id=>{
+    const m=S.mastered.includes(id), b=S.brain.includes(id);
+    return '<button class="chip'+(id===cur?" cur":"")+(m?" done":"")+'" data-act="go" data-id="'+id+'">Q'+id+(byId(id).fun?" 🎈":"")+'<span class="marks">'+(m?"✓":"○")+" "+(b?"🧠":"·")+'</span></button>';
+  }).join("");
+}
+function renderQuestion(){
+  const q=byId(S.sel[S.tier]);
+  const mastered=S.mastered.includes(q.id);
+  const hl=S.hints[q.id]||0;
+  const fb=feedback[q.id];
+  let h='<div class="card'+(q.fun?" fun":"")+'">';
+  if(q.fun) h+='<div class="story">'+q.story+' — a fun challenge! 🎈</div>';
+  h+='<div class="qhead"><span class="tag'+(q.fun?" fun":"")+'">'+(q.code || ("Q" + q.id))+' • '+(q.tier===1?"Tier 1: Mastery Check":"Tier 2: Spanner in the Works")+'</span><span class="tag skill">'+q.skill+'</span><span class="tag link">'+q.link+'</span></div>';
+  h=h.replace((q.code || ("Q" + q.id)), "Q"+q.id);
+  h+='<h2 class="qtitle">'+q.title+'</h2><div class="prompt">'+q.prompt+(q.pattern?'<div class="pattern">'+q.pattern+'</div>':"")+'</div>';
+  h+='<div class="viz"><h3>🔎 Explore it visually</h3>'+visualFor(q,S)+'</div>';
+  h+='<div class="answer"><label for="ans">Your answer:</label><input id="ans" inputmode="text" autocomplete="off" placeholder="'+q.placeholder+'" value="'+esc(S.answers[q.id]||"")+'"><span class="unit">('+q.unit+')</span><button class="btn primary" data-act="submit" id="submitBtn">Check my answer</button></div>';
+  h+='<div class="feedback'+(fb?" show "+fb.status:"")+'" id="feedback">'+(fb?fb.message:"")+'</div>';
+  h+='<div class="hints"><button class="btn small" data-act="hint">💡 '+(hl===0?"Show Hint 1":hl===1?"Show Hint 2":"Hints shown")+'</button><button class="btn small" data-act="solution" id="solBtn">'+(S.seen[q.id]?"Hide":"Show")+' step-by-step solution</button>';
+  if(hl>=1) h+='<div class="hintbox"><b>Hint 1:</b> '+q.hint1+'</div>';
+  if(hl>=2) h+='<div class="hintbox"><b>Hint 2:</b> '+q.hint2+'</div>';
+  h+='</div>';
+  if(S.seen[q.id]){
+    h+='<div class="solution" id="solution"><h3>✅ Step-by-step PSLE solution — Answer: '+q.answer+'</h3><div class="explain-viz">'+explainFor(q,S)+'</div><ol>'+q.steps.map(s=>'<li>'+s+'</li>').join("")+'</ol><div class="hack"><b>⚡ Smart exam hack:</b> '+q.hack+'</div><div class="check"><b>🔁 Counter-check:</b> '+q.check+'</div></div>';
+  }
+  if(mastered||S.seen[q.id]){
+    const f=q.follow, done=S.brain.includes(q.id), chosen=S.follow[q.id];
+    h+='<div class="follow" id="follow"><h3>🧠 Quick Brain Check!</h3><div>'+f.q+'</div><div class="opts">'+f.opts.map((o,i)=>{
+      let cls="opt";
+      if(chosen!=null){ if(o.ok) cls+=" right"; else if(chosen===i) cls+=" bad"; }
+      return '<button class="'+cls+'" data-act="follow" data-i="'+i+'"'+(done?" disabled":"")+'>'+String.fromCharCode(65+i)+'. '+o.t+'</button>';
+    }).join("")+'</div>'+(followMsg[q.id]?'<div class="feedback show '+(done?"correct":"trap")+'" style="margin-top:10px">'+followMsg[q.id]+'</div>':"")+'</div>';
+  }
+  h+='</div>';
+  const ids=S.tier===1?[1,2,3,4,5,6]:[7,8,9,10,11,12];
+  const idx=ids.indexOf(q.id);
+  h+='<div class="navrow"><button class="btn" data-act="prev"'+(idx===0&&S.tier===1?" disabled":"")+'>◀ Previous</button><button class="btn primary" data-act="next"'+(idx===ids.length-1&&S.tier===2?" disabled":"")+'>Next ▶</button></div>';
+  h+='<div class="encourage">'+ENCOURAGEMENTS[(q.id-1)%ENCOURAGEMENTS.length]+'</div>';
+  document.getElementById("main").innerHTML=h;
+}
+function render(){renderProgress();renderTabs();renderNav();renderQuestion();}
+
+/* ---------- Actions ---------- */
+function submit(){
+  const q=byId(S.sel[S.tier]);
+  const inp=document.getElementById("ans");
+  S.answers[q.id]=inp.value; save();
+  const n=normalise(inp.value);
+  if(!n){feedback[q.id]={status:"wrong",message:"Type your answer in the box first, Zofie — give it a go! 💪"};render();return;}
+  if(q.accept.includes(n)){
+    const wasNew=!S.mastered.includes(q.id);
+    if(wasNew) S.mastered.push(q.id);
+    feedback[q.id]={status:"correct",message:"🎉 "+pick(CHEERS)+" Now try the Quick Brain Check below to show you understand why!"};
+    save(); render();
+    confetti(wasNew&&MILESTONES[S.mastered.length]?220:90);
+    if(wasNew&&MILESTONES[S.mastered.length]) setTimeout(()=>toast(MILESTONES[S.mastered.length]),500);
+    return;
+  }
+  if(q.traps[n]){feedback[q.id]={status:"trap",message:"💡 "+q.traps[n]};render();return;}
+  feedback[q.id]={status:"wrong",message:"🌱 "+pick(GENTLE)};render();
+}
+function follow(i){
+  const q=byId(S.sel[S.tier]);
+  if(S.brain.includes(q.id)) return;
+  const o=q.follow.opts[i];
+  S.follow[q.id]=i;
+  if(o.ok){S.brain.push(q.id);followMsg[q.id]=pick(BRAIN_CHEERS)+" "+o.why;confetti(70);}
+  else followMsg[q.id]="🤔 "+o.why+" Have another think and try again!";
+  save();render();
+}
+function move(d){
+  let id=S.sel[S.tier]+d;
+  if(id<1) id=1; if(id>12) id=12;
+  S.tier=id<=6?1:2; S.sel[S.tier]=id; save(); render(); window.scrollTo({top:0,behavior:"smooth"});
+}
+document.addEventListener("click",e=>{
+  const el=e.target.closest("[data-act]"); if(!el) return;
+  const a=el.dataset.act, q=byId(S.sel[S.tier]);
+  const tog=(arr,i)=>arr.includes(i)?arr.filter(v=>v!==i):arr.concat([i]);
+  switch(a){
+    case "go": S.sel[S.tier]=Number(el.dataset.id); save(); render(); break;
+    case "tier": { const t=Number(el.dataset.tier); S.tier=t; save(); render(); break; }
+    case "submit": submit(); break;
+    case "hint": S.hints[q.id]=Math.min(2,(S.hints[q.id]||0)+1); render(); break;
+    case "solution": S.seen[q.id]=!S.seen[q.id]; render(); break;
+    case "follow": follow(Number(el.dataset.i)); break;
+    case "prev": move(-1); break;
+    case "next": move(1); break;
+    case "reset": if(confirm("Reset all of Zofie's progress on this trainer?")){try{localStorage.removeItem(KEY);}catch(e){} const keep={}; S=freshState(); Object.keys(feedback).forEach(k=>delete feedback[k]); Object.keys(followMsg).forEach(k=>delete followMsg[k]); render(); toast("Progress reset. Fresh start — you've got this, Zofie! 🌱");} break;
+    case "q1stage": S.q1Stage=Number(el.dataset.v); render(); break;
+    case "q7stage": S.q7Stage=Number(el.dataset.v); render(); break;
+    case "q1tap": case "q1tapB": S.q1Tapped=S.q1Tapped.length?[0,1,2,3]:[0,1,2,3]; render(); break;
+    case "q7tap": case "q7tapB": S.q7Tapped=[0,1,2,3]; render(); break;
+    case "q1tapall": S.q1Tapped=S.q1Tapped.length?[]:[0,1,2,3]; if(S.q1Stage===0)S.q1Stage=2; render(); break;
+    case "q7tapall": S.q7Tapped=S.q7Tapped.length?[]:[0,1,2,3]; if(S.q7Stage===0)S.q7Stage=2; render(); break;
+    case "bstep": { const k=q.id===2?"q2Step":"q8Step"; S[k]=Math.max(0,Math.min(4,S[k]+Number(el.dataset.v))); render(); break; }
+    case "q3base": S.q3ShowBase=!S.q3ShowBase; render(); break;
+    case "q3height": S.q3ShowHeight=!S.q3ShowHeight; render(); break;
+    case "bplus": case "bminus": { const c=S["b"+el.dataset.q], k=el.dataset.k; c[k]=Math.max(0,Math.min(9,(c[k]||0)+(a==="bplus"?1:-1))); render(); break; }
+    case "breset": S["b"+el.dataset.q]={pa:0,pb:0,a:0,c:0}; render(); break;
+    case "q5a": S.q5ShadedA=tog(S.q5ShadedA,Number(el.dataset.i)); render(); break;
+    case "q5b": S.q5ShadedB=tog(S.q5ShadedB,Number(el.dataset.i)); render(); break;
+    case "q5clear": S.q5ShadedA=[];S.q5ShadedB=[]; render(); break;
+    case "q6box": S.q6BoxCycle=!S.q6BoxCycle; render(); break;
+    case "q6rem": S.q6ShowRem=!S.q6ShowRem; render(); break;
+    case "q12cycle": S.q12ShowCycle=!S.q12ShowCycle; render(); break;
+    case "q12intro": S.q12ShowIntro=!S.q12ShowIntro; render(); break;
+    case "q9gap": S.q9ShowGap=!S.q9ShowGap; render(); break;
+    case "q9areas": S.q9ShowAreas=!S.q9ShowAreas; render(); break;
+    case "q11mode": S.q11Mode=el.dataset.v; render(); break;
+    case "q11eq": S.q11ShowEq=!S.q11ShowEq; render(); break;
+  }
+});
+document.addEventListener("input",e=>{if(e.target&&e.target.id==="ans"){S.answers[S.sel[S.tier]]=e.target.value;save();}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="ans"){e.preventDefault();submit();}});
+render();
+</script>
+</body>
+</html>
